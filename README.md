@@ -7,7 +7,8 @@ Technological Aid for Your Optimal Good Posture. A presentation website and post
 The site runs as static HTML, CSS, and JavaScript. It works at a GitHub Pages repository path without a build step or dependencies.
 
 - Actual prototype photos and the team's research poster.
-- USB monitoring of the existing PostureBraceV6 normal serial output at 115200 baud.
+- USB monitoring of the existing PostureBraceV6 and TAYOG_Posture_Website (V7) normal serial output at 115200 baud.
+- Current V7 layout (the default): overall in Field 1, optional upper/lower in Fields 2–3, trigger counts in Fields 4–6. Enable TS_UPLOAD_EXTRA_FIELDS in the firmware to supply zone scores and counts over Wi-Fi. Overall-only uploads are supported without inventing zone readings.
 - ThingSpeak V6 layout: upper score in Field 1, lower score in Field 2, overall in Field 3, upper/lower trigger counts in Fields 4–5, total trigger count in Field 6. Overall is displayed as the weaker zone; both zones must be valid.
 - Optional legacy one-field layout for the earlier upload example.
 - Clearly labeled simulated presentation demo, separate from real readings.

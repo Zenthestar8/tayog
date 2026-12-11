@@ -20,7 +20,7 @@ function tab(name){for(const id of ['usb','cloud']){$(id+'-tab').setAttribute('a
 $('usb-tab').onclick=()=>tab('usb');$('cloud-tab').onclick=()=>tab('cloud');
 for(const id of ['usb-tab','cloud-tab'])$(id).onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const other=id==='usb-tab'?'cloud':'usb';tab(other);$(other+'-tab').focus();}};
 const saved=readSaved('tayog.connection',null);
-if(saved?.id && /^[1-9]\d*$/.test(saved.id)){$('channel').value=saved.id;$('layout').value=saved.layout==='legacy'?'legacy':'v6';$('saved-channel-note').textContent=`Channel ${saved.id} remembered on this browser. Enter a read key again if the channel is private.`;}
+if(saved?.id && /^[1-9]\d*$/.test(saved.id)){$('channel').value=saved.id;$('layout').value=['legacy','v6','v7'].includes(saved.layout)?saved.layout:'v7';$('saved-channel-note').textContent=`Channel ${saved.id} remembered on this browser. Enter a read key again if the channel is private.`;}
 if(!('serial' in navigator)){$('connect-usb').disabled=true;$('usb-support').textContent='USB is unavailable in this browser. Open this page in desktop Chrome or Edge, or use the Wi-Fi / ThingSpeak tab.';tab('cloud');}
 
 function selectedRows(){return filterHistory(rows,$('time-range').value);}
@@ -31,7 +31,7 @@ function renderReading(){
   $('overall-word').textContent=value===null?'Waiting':LABELS[value];
   $('posture-ring').style.setProperty('--state',value===null?'#92aeb6':COLORS[value]);
   $('posture-ring').style.setProperty('--fill',value===null?'0deg':`${[85,220,360][value]}deg`);
-  $('posture-hint').textContent=value===null?'Waiting for valid readings from both zones.':[
+  $('posture-hint').textContent=value===null?'Waiting for a valid posture reading.':[
     'A cue to notice your posture and adjust comfortably.',
     'Within range. Keep noticing your position and moving regularly.',
     'Close to your calibrated position. Keep comfortable and mobile.'
@@ -41,7 +41,7 @@ function renderReading(){
     const v=latest?.[zone]??null,el=$(zone+'-word');
     el.className='score-badge'+(v===null?'':' '+LABELS[v].toLowerCase());el.textContent=v===null?'No reading':LABELS[v];
     $(zone+'-meter').style.width=v===null?'0%':[15,60,100][v]+'%';$(zone+'-meter').style.background=v===null?'#92aeb6':COLORS[v];
-    $(zone+'-detail').textContent=latest?.details?.[zone]?.detail??(v===null?(cloudConfig?.layout==='legacy'?'Not supplied by the original one-field example.':'No valid zone reading received.'):`${v} / 2 · ${LABELS[v]}${mode==='cloud'?' across the upload window.':' in this simulated sample.'}`);
+    $(zone+'-detail').textContent=latest?.details?.[zone]?.detail??(v===null?(cloudConfig?.layout==='legacy'?'Not supplied by the original one-field example.':cloudConfig?.layout==='v7'?'Not supplied. Enable extra fields in V7, or use USB.':'No valid zone reading received.'):`${v} / 2 · ${LABELS[v]}${mode==='cloud'?' across the upload window.':' in this simulated sample.'}`);
   }
   $('source-label').textContent=mode==='demo'?'Simulated':mode==='cloud'?'ThingSpeak':mode==='usb'?'USB serial':latest?`Saved · ${latest.source}`:'No source';
   $('last-reading').textContent=latest?dateFmt.format(latest.at):'No reading received';

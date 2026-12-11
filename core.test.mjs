@@ -13,12 +13,18 @@ test('channel parsing permits only known HTTPS ThingSpeak hosts',()=>{
 });
 test('V6 follows the weaker zone and requires both sensors',()=>{
   const feed={created_at:'2026-01-01T12:00:00Z',entry_id:1,field1:'2',field2:'0',field3:'2',field6:'7'};
-  assert.equal(normalizeFeed(feed).overall,0);assert.equal(normalizeFeed(feed).triggers,7);
-  assert.equal(normalizeFeed({...feed,field2:null}).overall,null);
-  assert.equal(normalizeFeed({...feed,field1:''}).upper,null);
+  assert.equal(normalizeFeed(feed,'v6').overall,0);assert.equal(normalizeFeed(feed,'v6').triggers,7);
+  assert.equal(normalizeFeed({...feed,field2:null},'v6').overall,null);
+  assert.equal(normalizeFeed({...feed,field1:''},'v6').upper,null);
   assert.equal(normalizeFeed({...feed,created_at:'invalid'}),null);
   assert.equal(normalizeFeed({...feed,created_at:'2099-01-01'}),null);
   assert.equal(normalizeFeed(feed,'legacy').overall,2);
+});
+test('V7 supports overall in Field 1 with optional zone fields',()=>{
+  const feed={created_at:'2026-01-01T12:00:00Z',field1:'1',field2:'2',field3:'1',field6:'4'};
+  const row=normalizeFeed(feed,'v7');assert.equal(row.overall,1);assert.equal(row.upper,2);assert.equal(row.lower,1);assert.equal(row.triggers,4);
+  const onlyOverall=normalizeFeed({...feed,field2:null,field3:null},'v7');assert.equal(onlyOverall.overall,1);assert.equal(onlyOverall.upper,null);
+  assert.equal(normalizeFeed({...feed,field1:''},'v7').overall,null);
 });
 test('USB parses the actual V6 normal output including offline and uncalibrated states',()=>{
   const row=parseSerial('upper fwd +2.2 side -3.0 [good] | lower fwd +10.0 side +1.0 [good]',1000);

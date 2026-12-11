@@ -3,7 +3,7 @@
 ## USB: easiest on a presentation PC
 
 1. Open the published site in desktop Google Chrome or Microsoft Edge. USB access requires HTTPS, or localhost during local preview.
-2. Use a USB data cable to connect the Arduino Uno R4 WiFi running PostureBraceV6.
+2. Use a USB data cable to connect the Arduino Uno R4 WiFi running PostureBraceV6 or TAYOG_Posture_Website (V7).
 3. Close Arduino IDE's Serial Monitor and Serial Plotter so they do not hold the port.
 4. Select **Connect device → USB → Choose Arduino USB device**, select the board, and click Connect.
 5. The site reads the existing normal serial output at 115200 baud. No firmware replacement, Internet connection, ThingSpeak channel, or API key is needed for USB.
@@ -17,7 +17,7 @@ USB classification uses the firmware's state: non-good states are Poor. A good s
 
 1. Configure the board's Wi-Fi and ThingSpeak Write API Key privately in your existing firmware. Do not commit passwords or keys to a public repository.
 2. Connect the board to a 2.4 GHz Wi-Fi network with Internet access. On an iPhone hotspot, enable Maximize Compatibility if needed.
-3. In ThingSpeak, enable Fields 1–6 for the V6 layout: upper, lower, overall, upper trigger count, lower trigger count, total triggers.
+3. Select the matching firmware layout. Current V7 uses Field 1 for overall, with optional upper/lower scores in Fields 2–3 and trigger counts in Fields 4–6. Enable TS_UPLOAD_EXTRA_FIELDS in the firmware and the corresponding channel fields to include these extras. V6 uses Fields 1–3 for upper, lower, overall, with trigger counts in Fields 4–6. The original one-field example remains available separately.
 4. In the site, choose **Wi-Fi · ThingSpeak** and paste the channel link or numeric Channel ID. Private channels also need a Read API Key. The site does not need or accept your Write API Key for uploading.
 5. Press **Connect & load history**. The Channel ID and layout are remembered locally. A private Read API Key must be reentered for each page session.
 

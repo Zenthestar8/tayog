@@ -20,14 +20,14 @@ export function parseChannel(input) {
   if (!match) throw new Error('That link does not contain a ThingSpeak Channel ID.');
   return {id:match[1], key:url.searchParams.get('api_key') || ''};
 }
-export function normalizeFeed(feed, layout='v6') {
+export function normalizeFeed(feed, layout='v7') {
   const at = Date.parse(feed?.created_at);
   if (!Number.isFinite(at) || at > Date.now() + 60000) return null;
-  const upper = layout === 'v6' ? score(feed.field1) : null;
-  const lower = layout === 'v6' ? score(feed.field2) : null;
+  const upper = layout === 'v6' ? score(feed.field1) : layout === 'v7' ? score(feed.field2) : null;
+  const lower = layout === 'v6' ? score(feed.field2) : layout === 'v7' ? score(feed.field3) : null;
   // V6 overall is valid only if both zone scores are present. Do not mask a missing zone.
-  const overall = layout === 'legacy' ? score(feed.field1) : upper !== null && lower !== null ? Math.min(upper,lower) : null;
-  return {id:`cloud:${feed.entry_id ?? at}`, at, overall, upper, lower, triggers:layout === 'v6' ? count(feed.field6) : null, source:'ThingSpeak'};
+  const overall = layout === 'legacy' || layout === 'v7' ? score(feed.field1) : upper !== null && lower !== null ? Math.min(upper,lower) : null;
+  return {id:`cloud:${feed.entry_id ?? at}`, at, overall, upper, lower, triggers:layout !== 'legacy' ? count(feed.field6) : null, source:'ThingSpeak'};
 }
 export function parseSerial(line, at=Date.now()) {
   if (!line.includes('upper') || !line.includes('lower') || !line.includes(' | ')) return null;
